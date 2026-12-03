@@ -14,10 +14,7 @@ export default function Home() {
           className="reveal grid grid-cols-2 md:grid-cols-3 gap-y-3 items-start pt-6 md:pt-10 text-sm md:text-lg font-extrabold tracking-tight text-ink leading-tight"
         >
           <p className="text-lg md:text-2xl col-span-2 md:col-span-1">Hey there, I'm</p>
-          <p className="md:text-center">
-            Available for<br />Freelance Project
-          </p>
-          <p className="text-right">
+          <p className="text-right col-start-2 md:col-start-3">
             Based in <span className="whitespace-nowrap">Nairobi, Kenya</span><br />
             <span className="whitespace-nowrap">Working Worldwide</span>
           </p>

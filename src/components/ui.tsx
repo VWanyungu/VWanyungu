@@ -41,13 +41,13 @@ export function Reveal({ children, className = '', delayMs = 0 }: { children: Re
 export const Hairline = () => <div className="h-px w-full bg-gradient-to-r from-ink/30 via-ink/10 to-transparent" />;
 
 /** Page shell: small intro line, huge title, optional extra (filters), then the sections. */
-export function Page({ intro, title, after, children }: { intro: string; title: string; after?: ReactNode; children: ReactNode }) {
+export function Page({ intro, title, after, children }: { intro?: string; title: string; after?: ReactNode; children: ReactNode }) {
   return (
     <main className="bg-canvas min-h-[calc(100dvh-4rem)] px-5 md:px-8 pb-24">
       <div className="max-w-[1400px] mx-auto">
-        <header className="pt-6 md:pt-10 pb-12 md:pb-16">
-          <p style={delay(0)} className="reveal text-lg md:text-2xl font-extrabold tracking-tight text-ink">{intro}</p>
-          <h1 style={delay(120)} className="reveal mt-6 md:mt-10 font-semibold tracking-tighter text-ink leading-[0.9] text-[17vw] md:text-[clamp(4rem,18vw,18rem)]">
+        <header className="pt-6 md:pt-10 pb-8 md:pb-12">
+          {intro && <p style={delay(0)} className="reveal text-lg md:text-2xl font-extrabold tracking-tight text-ink">{intro}</p>}
+          <h1 style={delay(120)} className={`reveal font-semibold tracking-tighter text-ink leading-[0.9] text-[12vw] md:text-[clamp(3rem,9vw,9rem)] ${intro ? 'mt-6 md:mt-10' : ''}`}>
             {title}
           </h1>
           {after && <div style={delay(240)} className="reveal">{after}</div>}
