@@ -22,7 +22,7 @@
 
 <br>
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-047857?style=for-the-badge&logo=firefox&logoColor=white)](https://victorwanyungu.netlify.app/)
+[![Portfolio](https://img.shields.io/badge/Portfolio-047857?style=for-the-badge&logo=firefox&logoColor=white)](https://vwanyungu.vercel.app/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/victorwanyungu/)
 [![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/VWanyungu)
 [![Revision Access Point (Project)](https://img.shields.io/badge/RAP-10B981?style=for-the-badge&logo=vercel&logoColor=white)](https://rap.co.ke/)
