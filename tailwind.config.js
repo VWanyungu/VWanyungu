@@ -6,28 +6,20 @@ export default {
   ],
   theme: {
     extend: {
+      // Theme tokens: the RGB triplets live in index.css per [data-theme], so opacity modifiers (ink/10) keep working
       colors: {
         darkcyan: '#008B8B',
-        ink: '#111827',
-        paper: '#ffffff',
-        surface: '#f9fafb',
-        'green-forest': '#047857',
-        muted: '#6b7280',
+        ink: 'rgb(var(--ink) / <alpha-value>)',
+        canvas: 'rgb(var(--canvas) / <alpha-value>)',
+        card: 'rgb(var(--card) / <alpha-value>)',
+        muted: 'rgb(var(--muted) / <alpha-value>)',
+        'green-forest': 'rgb(var(--accent) / <alpha-value>)',
       },
       fontFamily: {
         rubik: ['Rubik', 'sans-serif'],
         'mono-dm': ['DM Mono', 'monospace'],
         display: ['Playfair Display', 'serif'],
       },
-      backgroundColor: {
-        paper: '#ffffff',
-        surface: '#f9fafb',
-      },
-      textColor: {
-        ink: '#111827',
-        muted: '#6b7280',
-        'green-forest': '#047857',
-      }
     },
   },
   plugins: [],

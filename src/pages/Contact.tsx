@@ -1,13 +1,24 @@
-import { useState } from 'react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { meta } from '../lib/data';
+import { Bezel, Hairline, Page, PillIcon, Reveal, ease, pillClass } from '../components/ui';
+
+const socials = [
+  { label: 'GitHub', href: meta.github },
+  { label: 'LinkedIn', href: meta.linkedin },
+  { label: 'Twitter', href: meta.twitter },
+];
+
+const field = `w-full rounded-2xl bg-canvas px-4 py-3 text-base text-ink placeholder:text-muted/60 outline-none ring-1 ring-transparent focus:ring-ink/30 transition-shadow duration-500 ${ease}`;
+const label = 'block mb-2 font-mono-dm text-xs uppercase tracking-[0.2em] text-muted';
 
 export default function Contact() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
 
-  const handleChange = (e) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm({ ...form, [e.target.id]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!form.name || !form.email || !form.message) {
       alert('Fill all information required');
@@ -16,72 +27,62 @@ export default function Contact() {
     setForm({ name: '', email: '', message: '' });
   };
 
-  const inputClass =
-    'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-darkcyan focus:border-transparent transition';
-
   return (
-    <div className="max-w-2xl mx-auto px-4 mb-10">
-      <form
-        onSubmit={handleSubmit}
-        className="mt-6 p-6 shadow-[0_0_2px_darkgray] rounded-xl bg-white"
-      >
-        <h4 className="text-2xl font-semibold text-center mb-6">Get in touch</h4>
+    <Page intro="Have a project in mind?" title="Let’s talk">
+      <Hairline />
+      <div className="grid lg:grid-cols-12 gap-10 lg:gap-8 pt-10 md:pt-14">
+        <Reveal className="lg:col-span-4">
+          <p className={label}>Email</p>
+          <a
+            href={`mailto:${meta.email}`}
+            className={`text-xl md:text-2xl font-semibold tracking-tight break-all transition-colors duration-500 ${ease} hover:text-green-forest`}
+          >
+            {meta.email}
+          </a>
 
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="name">Name</label>
-          <input
-            type="text"
-            id="name"
-            className={inputClass}
-            value={form.name}
-            onChange={handleChange}
-            required
-          />
-        </div>
+          <p className={`${label} mt-10`}>Elsewhere</p>
+          <ul>
+            {socials.map((s, i) => (
+              <li key={s.label}>
+                {i > 0 && <Hairline />}
+                <a
+                  href={s.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`block py-3 text-lg font-medium transition-colors duration-500 ${ease} hover:text-green-forest`}
+                >
+                  {s.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
 
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="email">Email address</label>
-          <input
-            type="email"
-            id="email"
-            className={inputClass}
-            value={form.email}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="message">Message</label>
-          <textarea
-            id="message"
-            rows={4}
-            className={inputClass}
-            value={form.message}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <button
-          type="submit"
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg font-medium transition-colors duration-200 mb-4"
-        >
-          Send Message
-        </button>
-
-        <div className="flex justify-center gap-3">
-          {['fab fa-twitter', 'fab fa-github', 'fab fa-linkedin'].map((icon) => (
-            <button
-              key={icon}
-              type="button"
-              className="p-2 rounded-full border border-gray-200 hover:bg-gray-100 transition-colors duration-200"
-            >
-              <i className={icon}></i>
-            </button>
-          ))}
-        </div>
-      </form>
-    </div>
+        <Reveal className="lg:col-span-8" delayMs={120}>
+          <Bezel>
+            <form onSubmit={handleSubmit} className="grid sm:grid-cols-2 gap-5">
+              <div>
+                <label className={label} htmlFor="name">Name</label>
+                <input id="name" type="text" className={field} value={form.name} onChange={handleChange} required />
+              </div>
+              <div>
+                <label className={label} htmlFor="email">Email address</label>
+                <input id="email" type="email" className={field} value={form.email} onChange={handleChange} required />
+              </div>
+              <div className="sm:col-span-2">
+                <label className={label} htmlFor="message">Message</label>
+                <textarea id="message" rows={6} className={field} value={form.message} onChange={handleChange} required />
+              </div>
+              <div className="sm:col-span-2">
+                <button type="submit" className={`${pillClass('solid')} w-full justify-between`}>
+                  Send message
+                  <PillIcon />
+                </button>
+              </div>
+            </form>
+          </Bezel>
+        </Reveal>
+      </div>
+    </Page>
   );
 }

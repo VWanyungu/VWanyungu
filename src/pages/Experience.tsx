@@ -1,161 +1,92 @@
-import { InteractiveBeams } from '../components/InteractiveBeams';
-import { skills, experiences, meta } from '../lib/data';
+import { useState } from 'react';
+import { experiences } from '../lib/data';
+import { Page, Reveal, ease } from '../components/ui';
+import { TechIcon, stack } from '../components/TechIcon';
 
-export default function Experience() {
+type Experience = (typeof experiences)[number];
+
+// One role as a column: hairline, period, big title, short summary, tech icons, expandable details
+function Role({ exp, i }: { exp: Experience; i: number }) {
+  const [open, setOpen] = useState(false);
+  const [summary, ...more] = exp.description.split('&').map((l) => l.trim()).filter(Boolean);
+
   return (
-    <div className="min-h-screen">
-      {/* Page header */}
-      <div className="px-6 py-20 border-b border-ink/10 relative overflow-hidden">
-        {/* beam layer */}
-        {/* <div className="beam-bg absolute inset-0" /> */}
-        <InteractiveBeams />
+    <Reveal delayMs={(i % 3) * 120} className="flex basis-full md:basis-1/2 lg:basis-1/3 shrink-0 grow-0">
+      <article className="relative flex flex-1 flex-col pl-6 pr-6 md:pr-10 pb-14">
+        <span className="absolute left-0 top-0 h-full w-px bg-gradient-to-b from-ink/25 to-ink/5" />
 
-        <div className="max-w-6xl mx-auto relative z-10">
-          {/* <p className="font-mono-dm text-xs uppercase tracking-widest text-muted mb-4">
-            — Work History
-          </p> */}
-          <h1 className="text-[clamp(2.5rem,7vw,6rem)] font-semibold tracking-tighter leading-[0.9] mb-8">
-            My{" "}
-            <span className="font-display italic font-normal text-green-700">
-              Experience
-            </span>
-          </h1>
-          <p className="hidden md:block text-gray-500 max-w-lg leading-relaxed">
-            {meta.bio}
-          </p>
-        </div>
-      </div>
+        <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-green-forest">{exp.period}</p>
 
-      {/* Experience list */}
-      <section className="px-6 py-0 md:py-20">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex flex-col divide-y divide-ink/10">
-            {experiences.map((exp, i) => (
-              <div
-                key={exp.company}
-                className="py-12 grid grid-cols-1 md:grid-cols-12 gap-6 group"
-              >
-                {/* Number + period */}
-                {/* <div className="md:col-span-2 flex md:flex-col gap-4 md:gap-2">
-                  <span className="font-mono-dm text-xs text-muted">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="text-sm text-green-700">
-                    {exp.period}
-                  </span>
-                </div> */}
+        <h3 className="mt-6 text-2xl md:text-3xl font-medium tracking-tight leading-[1.1]">{exp.role}</h3>
+        <p className="mt-2 text-sm text-muted">{exp.company} <span className="mx-0.5">·</span> {exp.location}</p>
 
-                {/* Main content */}
-                <div className="md:col-span-9">
-                  <h3 className="text-xl font-semibold mb-1 group-hover:text-green-700 transition-colors duration-200">
-                    {exp.role}
-                  </h3>
-                  <p className="font-mono-dm text-sm text-muted mb-4">
-                    {exp.company} · {exp.location}
-                  </p>
-                  {exp.description.split("&").map((line, i) => (
-                    <p key={i} className="text-gray-500 leading-relaxed text-sm max-w-xl mt-4">
-                      {line}
-                    </p>
-                  ))}
-                </div>
+        <p className="mt-5 text-sm leading-relaxed text-ink/70">{summary}</p>
 
-                {/* Tags */}
-                <div className="md:col-span-3 flex flex-wrap gap-2 content-start">
-                  {exp.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="text-xs uppercase tracking-wider px-3 py-1.5 bg-green-700/5 text-green-700 rounded-full border border-green-700/10"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
+        {open && (
+          <div className="reveal mt-4 space-y-4 text-sm leading-relaxed text-ink/70">
+            {more.map((line) => (
+              <p key={line}>{line}</p>
             ))}
           </div>
-        </div>
-      </section>
+        )}
 
-      {/* Skills deep-dive */}
-      <section className="px-6 py-8 md:py-20 bg-surface">
-        <div className="max-w-6xl mx-auto">
-          <p className="font-mono-dm text-xs uppercase tracking-widest text-muted mb-3">
-            Technical Depth
-          </p>
-          <h2 className="text-[clamp(1.8rem,4vw,3rem)] font-semibold tracking-tight mb-16">
-            Stack &{" "}
-            <span className="font-display italic font-normal text-green-700">
-              Skills
-            </span>
-          </h2>
+        <ul className="mt-6 flex flex-wrap items-center gap-3">
+          {exp.tags.map((t) => (
+            <li key={t}>
+              <TechIcon tag={t} />
+            </li>
+          ))}
+        </ul>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-8">
-            {skills.map((s) => (
-              <div key={s.name} className="group">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm font-medium text-ink">{s.name}</span>
-                    <span className="font-mono-dm text-xs text-muted/60 bg-surface border border-ink/10 px-2 py-0.5 rounded-full">
-                      {s.category}
-                    </span>
-                  </div>
-                  <span className="font-mono-dm text-xs text-green-700">{s.level}%</span>
-                </div>
-                <div className="h-px bg-ink/10 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-green-700 rounded-full"
-                    style={{ width: `${s.level}%`, transition: "width 1.2s ease-out" }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Education note */}
-      {/* <section className="px-6 py-20">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-            <div>
-              <p className="font-mono-dm text-xs uppercase tracking-widest text-muted mb-3">
-                Education
-              </p>
-              <h2 className="text-[clamp(1.8rem,3.5vw,2.5rem)] font-semibold tracking-tight mb-4">
-                Masinde Muliro{" "}
-                <span className="font-display italic font-normal text-green-700">
-                  University
-                </span>
-              </h2>
-              <p className="text-ink/50 leading-relaxed">
-                B.Sc. Computer Science
-              </p>
-            </div>
-
-            <div className="bg-surface rounded-2xl border border-ink/10 p-8">
-              <p className="font-mono-dm text-xs uppercase tracking-widest text-muted mb-6">
-                Key modules
-              </p>
-              <ul className="flex flex-col gap-3">
-                {[
-                  "Neural Networks & AI",
-                  "Disaster Recovery",
-                  "Information Ethics",
-                  "Modelling & Simulation",
-                  "IT Entrepreneurship",
-                ].map((m) => (
-                  <li key={m} className="flex items-center gap-3 text-sm text-ink/70">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-700 flex-shrink-0" />
-                    {m}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section> */}
-    </div>
+        <button
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          className={`group mt-auto pt-8 flex items-center gap-2 self-start text-[11px] font-medium uppercase tracking-[0.1em] text-ink transition-colors duration-500 ${ease} hover:text-green-forest`}
+        >
+          {open ? 'Show less' : 'Read more'}
+          <svg
+            className={`h-3 w-3 transition-transform duration-500 ${ease} group-hover:translate-x-1 ${open ? '-rotate-90' : ''}`}
+            fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"
+          >
+            <path d="M5 12h14m0 0l-6-6m6 6l-6 6" />
+          </svg>
+        </button>
+      </article>
+    </Reveal>
   );
 }
 
+export default function Experience() {
+  return (
+    <Page intro="Work history" title="Experience">
+      {/* Flex row that wraps: three columns on wide screens, two on tablets, one on phones */}
+      <div className="flex flex-wrap pt-2 pb-6">
+        {experiences.map((exp, i) => (
+          <Role key={exp.company} exp={exp} i={i} />
+        ))}
+      </div>
+
+      {/* Icons only, in one block divided by hairlines: the gap shows the container's line color between cells.
+          24 icons divide evenly into 2, 3, 4 and 6 columns, so there are never empty cells. */}
+      <section className="py-10 md:py-14">
+        <div className="pt-4 md:pt-8 text-center">
+          <h2 className="text-3xl md:text-5xl font-semibold tracking-tight text-green-forest">Stack &amp; skills</h2>        </div>
+        <Reveal className="mt-10 md:mt-14">
+          <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-px overflow-hidden rounded-xl bg-green-forest/20 ring-1 ring-green-forest/20">
+            {stack.map((t) => (
+              <li key={t} className={`group relative flex aspect-[3/2] items-center justify-center bg-canvas transition-colors duration-500 ${ease} hover:bg-green-forest/5`}>
+                <span className={`transition-transform duration-500 ${ease} group-hover:-translate-y-2`}>
+                  <TechIcon tag={t} size={44} />
+                </span>
+                {/* Minimal label that fades in under the icon on hover */}
+                <span className={`pointer-events-none absolute inset-x-2 bottom-3 translate-y-1 text-center text-[11px] font-medium tracking-wide text-muted opacity-0 transition-[opacity,transform] duration-500 ${ease} group-hover:translate-y-0 group-hover:opacity-100`}>
+                  {t}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+      </section>
+    </Page>
+  );
+}

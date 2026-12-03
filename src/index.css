@@ -1,13 +1,41 @@
-@import url('https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(2rem); filter: blur(8px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
 @layer base {
+  /* Dark is the default; [data-theme='light'] overrides. Values are RGB triplets for Tailwind's alpha support. */
+  :root,
+  [data-theme='dark'] {
+    --canvas: 10 10 10;
+    --ink: 242 242 242;
+    --card: 22 22 22;
+    --muted: 161 161 170;
+    --accent: 52 211 153;
+    --card-highlight: rgb(255 255 255 / 0.08);
+    color-scheme: dark;
+  }
+
+  [data-theme='light'] {
+    --canvas: 242 242 242;
+    --ink: 10 10 10;
+    --card: 255 255 255;
+    --muted: 107 114 128;
+    --accent: 4 120 87;
+    --card-highlight: rgb(255 255 255 / 0.9);
+    color-scheme: light;
+  }
+
   body {
-    font-family: 'Rubik', sans-serif;
-    background-color: #fdfdff;
+    font-family: 'Geist', sans-serif;
+    background-color: rgb(var(--canvas));
+    color: rgb(var(--ink));
     font-weight: 400;
   }
 }
@@ -63,7 +91,37 @@
 
   /* Animated underline for non-last nav links */
   .nav-underline {
-    @apply relative block text-gray-900 transition-colors duration-300;
+    @apply relative block text-ink transition-colors duration-500 ease-[cubic-bezier(0.32,0.72,0,1)];
+  }
+
+  /* Image-style panel for featured project cards (no screenshots yet); --x moves the glow per card */
+  .project-art {
+    background:
+      radial-gradient(120% 140% at var(--x, 15%) 0%, rgb(var(--accent) / 0.95), transparent 60%),
+      radial-gradient(90% 90% at 100% 100%, rgb(var(--ink) / 0.35), transparent 65%),
+      rgb(var(--accent) / 0.55);
+  }
+
+  /* Near-black brand icons (Express, Next.js, Vercel, GitHub, Django, Medic) would vanish on the dark theme: render them white */
+  :root:not([data-theme='light']) .icon-mono {
+    filter: brightness(0) invert(1);
+  }
+
+  /* Next.js is a black disc with a white N: a plain invert keeps the N visible */
+  :root:not([data-theme='light']) .icon-invert {
+    filter: invert(1);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Inner core of a double-bezel card: a hairline inner highlight on the top edge */
+  .bezel-core {
+    box-shadow: inset 0 1px 1px var(--card-highlight);
   }
 
   .nav-underline::after {
@@ -74,8 +132,8 @@
     left: 0;
     width: 100%;
     height: 0.1em;
-    background-color: #388E3C;
-    transition: opacity 300ms, transform 300ms;
+    background-color: rgb(var(--accent));
+    transition: opacity 500ms cubic-bezier(0.32, 0.72, 0, 1), transform 500ms cubic-bezier(0.32, 0.72, 0, 1);
   }
 
   .nav-underline:hover::after,
@@ -85,7 +143,17 @@
   }
 
   .nav-underline:hover {
-    color: #388E3C;
+    color: rgb(var(--accent));
+  }
+
+  /* Staggered load-in: heavy fade-up with the blur resolving; --d sets the delay */
+  .reveal {
+    animation: reveal 900ms cubic-bezier(0.32, 0.72, 0, 1) both;
+    animation-delay: var(--d, 0ms);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { animation: none; }
   }
 
   /* Stat / info card */

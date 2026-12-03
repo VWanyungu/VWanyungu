@@ -116,7 +116,8 @@ export const blogPosts = [
         date: "2026-06-1",
         tags: ["backend", "VPS", "hosting", "reverse proxy"],
         readTime: "4 min read",
-        link: "https://discovertech.hashnode.dev/how-to-set-up-a-new-vps-with-a-reverse-proxy-caddy-and-docker"
+        link: "https://discovertech.hashnode.dev/how-to-set-up-a-new-vps-with-a-reverse-proxy-caddy-and-docker",
+        image: "https://cdn.hashnode.com/uploads/covers/671004d374038c784461e0f2/4d368b14-475d-43a7-ba43-109f336094c3.jpg"
     },
     {
         slug: "rate-limiting",
@@ -152,6 +153,7 @@ export const blogPosts = [
         date: "2025-6-14",
         tags: ["backend"],
         readTime: "2 min read",
-        link: "https://discovertech.hashnode.dev/vpn-vs-proxy"
+        link: "https://discovertech.hashnode.dev/vpn-vs-proxy",
+        image: "https://cdn.hashnode.com/res/hashnode/image/stock/unsplash/klWUhr-wPJ8/upload/74f490ebfb1975d475130c44a05f7676.jpeg"
     },
 ];

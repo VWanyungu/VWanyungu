@@ -1,182 +1,160 @@
-import { useState } from "react";
-import { InteractiveBeams } from '../components/InteractiveBeams';
-import { projects } from '../lib/data';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { meta, projects } from '../lib/data';
+import { Hairline, Page, PillLink, Reveal, TagFilter, ease } from '../components/ui';
 
 const allTags = Array.from(new Set(projects.flatMap((p) => p.tags)));
+// `image` is optional: set it on a project to override the default /resources/images/<slug>.png
+type Project = (typeof projects)[number] & { image?: string };
+
+const GAP = 16; // px, matches gap-4 on the track
+const glow = ['15%', '85%', '50%'];
+
+const arrow = (d: string) => (
+  <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+    <path d={d} />
+  </svg>
+);
+
+// Shows the project's snapshot when the image file exists; the gradient underneath is the fallback
+function Cover({ p, i }: { p: Project; i: number }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <div className="project-art relative h-56 rounded-2xl overflow-hidden" style={{ '--x': glow[i % 3] } as CSSProperties}>
+      {!failed && (
+        <img
+          src={p.image ?? `/resources/images/${p.slug}.png`}
+          alt={`${p.title} snapshot`}
+          loading="lazy"
+          onError={() => setFailed(true)}
+          className="absolute inset-0 w-full h-full object-cover object-top"
+        />
+      )}
+    </div>
+  );
+}
+
+function Card({ p, i }: { p: Project; i: number }) {
+  return (
+    <div className="h-full rounded-[2rem] bg-card p-5 flex flex-col">
+      <Cover p={p} i={i} />
+
+      <div className="mt-auto pt-6">
+        <h3 className="text-2xl font-medium leading-tight tracking-tight">{p.title}</h3>
+        <p className="mt-3 text-[13px] leading-snug text-ink/70 line-clamp-4">{p.description}</p>
+        <div className="mt-5 flex items-center justify-between">
+          <a
+            href={p.link}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Open ${p.title}`}
+            className={`w-10 h-10 rounded-full ring-1 ring-ink/15 flex items-center justify-center transition-[color,box-shadow,transform] duration-500 ${ease} hover:ring-green-forest hover:text-green-forest active:scale-[0.96]`}
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+              <path d="M7 17L17 7M8 7h9v9" />
+            </svg>
+          </a>
+          <span className="font-mono-dm text-xs uppercase tracking-[0.15em] text-muted">
+            {p.year} <span className="mx-0.5">·</span> {p.status}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Projects() {
   const [activeTag, setActiveTag] = useState<string | null>(null);
+  const filtered = activeTag ? projects.filter((p) => p.tags.includes(activeTag)) : projects;
 
-  const filtered = activeTag
-    ? projects.filter((p) => p.tags.includes(activeTag))
-    : projects;
+  const track = useRef<HTMLUListElement>(null);
+  const [pos, setPos] = useState({ index: 0, canPrev: false, canNext: false });
+
+  const step = () => ((track.current?.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0) + GAP;
+
+  const update = () => {
+    const el = track.current;
+    if (!el) return;
+    setPos({
+      index: Math.round(el.scrollLeft / step()),
+      canPrev: el.scrollLeft > 4,
+      canNext: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
+    });
+  };
+
+  // A new filter starts the carousel from the first card
+  useEffect(() => {
+    track.current?.scrollTo({ left: 0 });
+    update();
+  }, [activeTag]);
+
+  const go = (dir: 1 | -1) => track.current?.scrollBy({ left: dir * step(), behavior: 'smooth' });
+  // The last card can't reach the left edge, so at the end of the track the last dash takes over
+  const activeDash = pos.canPrev && !pos.canNext ? filtered.length - 1 : pos.index;
 
   return (
-    <div className="min-h-screen font-rubik">
-      {/* Page header */}
-      <div className="px-6 py-20 border-b border-ink/10 relative overflow-hidden">
-        <InteractiveBeams />
-        <div className="max-w-6xl mx-auto relative z-10">
-          {/* <p className="font-mono-dm text-xs uppercase tracking-widest text-muted mb-4">
-            — Case Studies
-          </p> */}
-          <h1 className="text-[clamp(2.5rem,7vw,6rem)] font-semibold tracking-tighter leading-[0.9] mb-8">
-            Selected{" "}
-            <span className="font-display italic font-normal text-green-700">
-              Projects
-            </span>
-          </h1>
+    <Page intro="Selected" title="Projects">
+      <Hairline />
+      <section className="grid lg:grid-cols-12 gap-y-8 lg:gap-x-8 pt-8 md:pt-12 pb-10">
+        {/* Left: filter on top, caption at the bottom (stacked in the same cell on large screens) */}
+        <div className="lg:col-span-3 lg:col-start-1 lg:row-start-1 lg:self-start">
+          <PillLink href={meta.github} variant="outline">GitHub</PillLink>
+          <TagFilter tags={allTags} active={activeTag} onChange={setActiveTag} className="mt-8 lg:flex-col lg:items-start lg:gap-y-3" />
+        </div>
 
-          {/* Filter tags */}
-          <div className="flex flex-wrap gap-2 mt-10">
-            <button
-              onClick={() => setActiveTag(null)}
-              className={`font-mono-dm text-xs uppercase tracking-widest px-4 py-2 rounded-full border transition-colors duration-150 ${activeTag === null
-                ? "bg-green-700/5 text-green-700 border-green-700"
-                : "border-ink/20 text-muted hover:border-green-700 hover:text-green-700"
-                }`}
+        {/* Right: snap-scrolling cards that peek off the edge, then arrows and progress */}
+        <Reveal className="lg:col-span-9 lg:col-start-4 lg:row-start-1 min-w-0">
+          {filtered.length === 0 ? (
+            <p className="py-20 font-mono-dm text-sm text-muted">No projects match this filter.</p>
+          ) : (
+            <ul
+              ref={track}
+              onScroll={update}
+              className="no-scrollbar flex gap-4 overflow-x-auto overflow-y-hidden snap-x snap-mandatory -mx-5 px-5 scroll-px-5 md:-mx-8 md:px-8 md:scroll-px-8 lg:mx-0 lg:px-0 lg:scroll-px-0 lg:-mr-8 lg:pr-8"
             >
-              All
-            </button>
-            {allTags.map((tag) => (
-              <button
-                key={tag}
-                onClick={() => setActiveTag(tag === activeTag ? null : tag)}
-                className={`font-mono-dm text-xs uppercase tracking-widest px-4 py-2 rounded-full border transition-colors duration-150 ${activeTag === tag
-                  ? "bg-green-700/5 text-green-700 border-green-700"
-                  : "border-ink/20 text-muted hover:border-green-700 hover:text-green-700"
-                  }`}
-              >
-                {tag}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Projects grid */}
-      <section className="px-6 py-8 md:py-20">
-        <div className="max-w-6xl mx-auto">
-          {/* Featured (large) */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-            {filtered
-              .filter((p) => p.featured)
-              .map((project) => (
-                <div
-                  key={project.slug}
-                  className="group relative bg-surface border border-green-700/10 rounded-2xl p-4 md:p-8 hover:border-green-700/40 transition-all duration-300 hover:-translate-y-1"
-                >
-                  {/* Status badge */}
-                  <div className="flex items-center justify-between mb-8">
-                    <span
-                      className={`font-mono-dm text-xs uppercase tracking-widest px-3 py-1.5 rounded-full border ${project.status === "Live"
-                        ? "bg-green-700/5 text-green-700 border-green-700"
-                        : "bg-green-700/5 text-green-700 border-green-700"
-                        }`}
-                    >
-                      {project.status}
-                    </span>
-                    {/* <span className="font-mono-dm text-xs text-muted">{project.year}</span> */}
-                  </div>
-
-                  {/* Tags */}
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {project.tags.map((t) => (
-                      <span
-                        key={t}
-                        className="font-mono-dm text-xs text-muted uppercase tracking-wider"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-
-                  <h3 className="text-2xl font-semibold text-green-700 mb-2 group-hover:text-green-forest transition-colors duration-200">
-                    {project.title}
-                  </h3>
-                  <p className="font-display italic text-ink/40 text-base mb-4">
-                    {project.tagline}
-                  </p>
-                  <p className="text-sm text-ink/50 leading-relaxed mb-8">
-                    {project.description}
-                  </p>
-
-                  {/* Stack pills */}
-                  <div className="flex flex-wrap gap-2 mb-8">
-                    {project.stack.map((s) => (
-                      <span
-                        key={s}
-                        className="text-xs bg-green-700 text-white px-3 py-1 rounded-full"
-                      >
-                        {s}
-                      </span>
-                    ))}
-                  </div>
-
-                  <a
-                    href={project.link}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-green-700 hover:gap-3 transition-all duration-200"
-                  >
-                    View
-                  </a>
-                </div>
+              {filtered.map((p, i) => (
+                <li key={p.slug} className="snap-start shrink-0 w-[85vw] sm:w-[420px] h-[500px]">
+                  <Card p={p} i={i} />
+                </li>
               ))}
-          </div>
-
-          {/* Non-featured */}
-          <div className="flex flex-col divide-y divide-ink/10">
-            {filtered
-              .filter((p) => !p.featured)
-              .map((project) => (
-                <div
-                  key={project.slug}
-                  className="group py-8 grid grid-cols-1 md:grid-cols-12 gap-4 hover:bg-surface/50 -mx-4 px-4 rounded-xl transition-colors duration-200"
-                >
-                  <div className="md:col-span-1 font-mono-dm text-xs text-muted self-start pt-1">
-                    {project.year}
-                  </div>
-                  <div className="md:col-span-6">
-                    <h3 className="font-semibold text-ink text-lg mb-1 group-hover:text-green-forest transition-colors duration-200">
-                      {project.title}
-                    </h3>
-                    <p className="font-display italic text-ink/40 text-sm mb-2">
-                      {project.tagline}
-                    </p>
-                    <p className="text-sm text-ink/50 leading-relaxed">{project.description}</p>
-                  </div>
-                  <div className="md:col-span-3 flex flex-wrap gap-2 content-start">
-                    {project.stack.slice(0, 3).map((s) => (
-                      <span
-                        key={s}
-                        className="font-mono-dm text-xs bg-surface border border-ink/10 px-3 py-1 rounded-full text-muted"
-                      >
-                        {s}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="md:col-span-2 flex items-start justify-end">
-                    <a
-                      href={project.link}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-mono-dm text-xs uppercase tracking-widest text-green-forest"
-                    >
-                      View
-                    </a>
-                  </div>
-                </div>
-              ))}
-          </div>
-
-          {filtered.length === 0 && (
-            <div className="py-20 text-center">
-              <p className="text-muted font-mono-dm text-sm">No projects match this filter.</p>
-            </div>
+            </ul>
           )}
-        </div>
+
+          <div className="mt-6 flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => go(-1)}
+                disabled={!pos.canPrev}
+                aria-label="Previous project"
+                className={`transition-colors duration-500 ${ease} text-ink disabled:text-muted/40 enabled:hover:text-green-forest`}
+              >
+                {arrow('M19 12H5m0 0l6-6m-6 6l6 6')}
+              </button>
+              <button
+                onClick={() => go(1)}
+                disabled={!pos.canNext}
+                aria-label="Next project"
+                className={`transition-colors duration-500 ${ease} text-ink disabled:text-muted/40 enabled:hover:text-green-forest`}
+              >
+                {arrow('M5 12h14m0 0l-6-6m6 6l-6 6')}
+              </button>
+            </div>
+
+            {/* Progress: the active dash is full length and dark (scaleX, not width) */}
+            <div className="flex items-center gap-2" aria-hidden="true">
+              {filtered.map((p, i) => (
+                <span
+                  key={p.slug}
+                  className={`block w-10 h-px origin-right transition-[transform,background-color] duration-500 ${ease} ${i === activeDash ? 'bg-ink scale-x-100' : 'bg-ink/30 scale-x-50'}`}
+                />
+              ))}
+            </div>
+          </div>
+        </Reveal>
+
+        <p className="lg:col-span-3 lg:col-start-1 lg:row-start-1 lg:self-end max-w-[16rem] text-sm leading-snug text-muted">
+          Design, build and ship. Full-stack products from database to interface.
+        </p>
       </section>
-    </div>
+    </Page>
   );
 }
