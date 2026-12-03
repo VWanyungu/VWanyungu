@@ -62,8 +62,13 @@ app.post('/upload', async (c) => {
   if (file.size > 4 * 1024 * 1024) return c.json({ error: 'Max 4 MB' }, 413); // Vercel's request body limit is 4.5 MB
   const name = `${randomUUID()}.${ext}`;
   if (process.env.BLOB_READ_WRITE_TOKEN) {
-    const blob = await put(`uploads/${name}`, file, { access: 'public', contentType: file.type });
-    return c.json({ url: blob.url });
+    try {
+      const blob = await put(`uploads/${name}`, file, { access: 'public', contentType: file.type });
+      return c.json({ url: blob.url });
+    } catch (e) {
+      // Only reachable when signed in, so showing Blob's own message (e.g. a private store) is safe and saves a trip to the logs
+      return c.json({ error: `Upload failed: ${(e as Error).message}` }, 502);
+    }
   }
   if (process.env.VERCEL) return c.json({ error: 'Blob store not configured' }, 500);
   await mkdir('public/uploads', { recursive: true }); // local dev only
