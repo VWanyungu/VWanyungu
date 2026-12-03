@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import { experiences } from '../lib/data';
+import { useList, type Experience } from '../lib/api';
 import { Page, Reveal, ease } from '../components/ui';
 import { TechIcon, stack } from '../components/TechIcon';
-
-type Experience = (typeof experiences)[number];
 
 // One role as a column: hairline, period, big title, short summary, tech icons, expandable details
 function Role({ exp, i }: { exp: Experience; i: number }) {
@@ -57,12 +55,13 @@ function Role({ exp, i }: { exp: Experience; i: number }) {
 }
 
 export default function Experience() {
+  const experiences = useList<Experience>('experiences') ?? [];
   return (
-    <Page intro="Work history" title="Experience">
+    <Page title="Experience">
       {/* Flex row that wraps: three columns on wide screens, two on tablets, one on phones */}
       <div className="flex flex-wrap pt-2 pb-6">
         {experiences.map((exp, i) => (
-          <Role key={exp.company} exp={exp} i={i} />
+          <Role key={exp.id} exp={exp} i={i} />
         ))}
       </div>
 

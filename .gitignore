@@ -24,3 +24,10 @@ dist-ssr
 *.sw?
 
 package-lock.json
+
+# Local SQLite and dev uploads
+local.db*
+public/uploads
+.env*
+!.env.example
+.vercel

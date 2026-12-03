@@ -1,9 +1,6 @@
 import { useState, type CSSProperties } from 'react';
-import { blogPosts } from '../lib/data';
+import { useList, type Post } from '../lib/api';
 import { Page, PillLink, Reveal, Section, TagFilter, ease } from '../components/ui';
-
-const allTags = Array.from(new Set(blogPosts.flatMap((p) => p.tags)));
-type Post = (typeof blogPosts)[number];
 
 const glow = ['15%', '85%', '50%'];
 
@@ -32,19 +29,20 @@ function Cover({ post, i }: { post: Post; i: number }) {
 }
 
 export default function Blog() {
+  const blogPosts = useList<Post>('blogs') ?? [];
+  const allTags = Array.from(new Set(blogPosts.flatMap((p) => p.tags)));
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const filtered = activeTag ? blogPosts.filter((p) => p.tags.includes(activeTag)) : blogPosts;
 
   return (
     <Page
-      intro="Technical writing"
       title="Blog"
       after={<TagFilter tags={allTags} active={activeTag} onChange={setActiveTag} />}
     >
       {/* Two columns: a big cover with the text panel overlapping its bottom-left corner */}
       <div className="grid md:grid-cols-2 gap-x-8 gap-y-14 pb-10 md:pb-14">
         {filtered.map((post, i) => (
-          <Reveal key={post.slug} delayMs={(i % 2) * 120}>
+          <Reveal key={post.id} delayMs={(i % 2) * 120}>
             <a href={post.link} target="_blank" rel="noreferrer" className="group block">
               <Cover post={post} i={i} />
               <div className="relative -mt-14 w-[88%] md:w-[76%] bg-canvas p-5 md:p-6">
