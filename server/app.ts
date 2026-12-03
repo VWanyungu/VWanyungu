@@ -86,7 +86,7 @@ const out = (name: string, row: Record<string, unknown>) => {
 
 // Request body -> column values, or an error message
 function clean(name: string, body: Record<string, unknown>) {
-  const { cols, required } = tables[name];
+  const { cols, required, enums } = tables[name];
   const vals: Record<string, string | number | null> = {};
   for (const [col, kind] of Object.entries(cols)) {
     const v = body[col];
@@ -97,6 +97,7 @@ function clean(name: string, body: Record<string, unknown>) {
       const s = String(v ?? '').trim().slice(0, 5000);
       if (kind === 'u' && s && !/^(https?:\/\/|\/)/.test(s)) return `${col} must start with http(s):// or /`;
       if (required.includes(col) && !s) return `${col} is required`;
+      if (enums?.[col] && !enums[col].includes(s)) return `${col} must be one of: ${enums[col].join(', ')}`;
       vals[col] = s;
     }
   }
@@ -108,7 +109,9 @@ const known = (name: string) => Object.hasOwn(tables, name);
 app.get('/:name', async (c) => {
   const name = c.req.param('name');
   if (!known(name)) return c.notFound();
-  const r = await db.execute(`SELECT * FROM ${tables[name].table} ORDER BY sort, id`);
+  // Hidden items go only to the admin page, which asks with ?all=1 (the public pages never do, even when you're signed in)
+  const where = c.req.query('all') && isAdmin(c) ? '' : 'WHERE hidden = 0';
+  const r = await db.execute(`SELECT * FROM ${tables[name].table} ${where} ORDER BY sort, id`);
   return c.json(r.rows.map((row) => out(name, row)));
 });
 

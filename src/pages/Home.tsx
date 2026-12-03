@@ -33,7 +33,7 @@ export default function Home() {
         <section id="about" style={delay(260)} className="reveal flex-1 flex flex-col justify-center py-12 md:py-16">
           <div className="h-px w-full bg-gradient-to-r from-ink/30 via-ink/10 to-transparent" />
           <div className="grid md:grid-cols-12 gap-6 md:gap-8 pt-8 md:pt-12">
-            <h2 className="md:col-span-3 self-start md:mt-3 font-mono-dm text-xs uppercase tracking-[0.2em] text-muted">
+            <h2 className="md:col-span-3 self-start md:mt-3 text-sm text-muted">
               About me
             </h2>
             <div className="md:col-span-9">

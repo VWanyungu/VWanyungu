@@ -15,10 +15,9 @@ export default {
         muted: 'rgb(var(--muted) / <alpha-value>)',
         'green-forest': 'rgb(var(--accent) / <alpha-value>)',
       },
+      // One typeface for everything, headings included
       fontFamily: {
-        rubik: ['Rubik', 'sans-serif'],
-        'mono-dm': ['DM Mono', 'monospace'],
-        display: ['Playfair Display', 'serif'],
+        sans: ['Geist', 'sans-serif'],
       },
     },
   },

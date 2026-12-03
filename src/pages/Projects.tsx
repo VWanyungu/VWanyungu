@@ -50,7 +50,7 @@ function Card({ p, i }: { p: Project; i: number }) {
               <path d="M7 17L17 7M8 7h9v9" />
             </svg>
           </a>
-          <span className="font-mono-dm text-xs uppercase tracking-[0.15em] text-muted">
+          <span className="text-xs uppercase tracking-[0.15em] text-muted">
             {p.year} <span className="mx-0.5">·</span> {p.status}
           </span>
         </div>
@@ -104,7 +104,7 @@ export default function Projects() {
         {/* Right: snap-scrolling cards that peek off the edge, then arrows and progress */}
         <Reveal className="lg:col-span-9 lg:col-start-4 lg:row-start-1 min-w-0">
           {all && filtered.length === 0 ? (
-            <p className="py-20 font-mono-dm text-sm text-muted">No projects match this filter.</p>
+            <p className="py-20 text-sm text-muted">No projects match this filter.</p>
           ) : (
             <ul
               ref={track}

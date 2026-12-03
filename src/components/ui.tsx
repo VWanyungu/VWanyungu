@@ -64,7 +64,7 @@ export function Section({ label, children }: { label: string; children: ReactNod
     <section className="py-10 md:py-14">
       <Hairline />
       <div className="grid md:grid-cols-12 gap-6 md:gap-8 pt-8 md:pt-12">
-        <h2 className="md:col-span-3 self-start md:mt-3 font-mono-dm text-xs uppercase tracking-[0.2em] text-muted">{label}</h2>
+        <h2 className="md:col-span-3 self-start md:mt-3 text-sm text-muted">{label}</h2>
         <div className="md:col-span-9">{children}</div>
       </div>
     </section>

@@ -54,7 +54,7 @@ export function TechIcon({ tag, size = 28 }: { tag: string; size?: number }) {
 
   if (!icon) {
     return (
-      <span title={tag} aria-label={tag} className="flex items-center rounded-md px-2 font-mono-dm text-[10px] font-medium tracking-wide text-ink ring-1 ring-ink/20" style={{ height: size }}>
+      <span title={tag} aria-label={tag} className="flex items-center rounded-md px-2 text-[10px] font-medium tracking-wide text-ink ring-1 ring-ink/20" style={{ height: size }}>
         {tag}
       </span>
     );

@@ -1,19 +1,20 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ease } from '../components/ui';
 
-type Kind = 'text' | 'area' | 'list' | 'bool' | 'number' | 'image';
-type Field = [key: string, label: string, kind?: Kind, hint?: string];
+type Kind = 'text' | 'area' | 'list' | 'bool' | 'number' | 'image' | 'select';
+type Field = [key: string, label: string, kind?: Kind, hint?: string, options?: string[]];
 type Row = Record<string, unknown>;
 type Draft = Record<string, string | boolean>;
 
 const order: Field = ['sort', 'Order', 'number', 'Lower shows first. Leave blank to put a new item on top.'];
+const hidden: Field = ['hidden', 'Hidden', 'bool', 'Hidden items stay here but are not shown on the site.'];
 const sections: Record<string, { label: string; title: string; sub: string; fields: Field[] }> = {
   experiences: {
     label: 'Experience', title: 'role', sub: 'company',
     fields: [
       ['company', 'Company'], ['role', 'Role'], ['period', 'Period', 'text', 'e.g. 2024 — Present'], ['location', 'Location'],
       ['description', 'Description', 'area', 'Separate bullet points with &. The first one is the summary.'],
-      ['tags', 'Tech tags', 'list', 'Comma separated'], order,
+      ['tags', 'Tech tags', 'list', 'Comma separated'], hidden, order,
     ],
   },
   projects: {
@@ -21,14 +22,15 @@ const sections: Record<string, { label: string; title: string; sub: string; fiel
     fields: [
       ['title', 'Title'], ['slug', 'Slug', 'text', 'Default cover is /resources/images/<slug>.png when no image is set'], ['tagline', 'Tagline'],
       ['description', 'Description', 'area'], ['status', 'Status', 'text', 'e.g. Live'], ['year', 'Year'], ['featured', 'Featured', 'bool'],
-      ['tags', 'Tags', 'list', 'Comma separated'], ['stack', 'Stack', 'list', 'Comma separated'], ['link', 'Link'], ['image', 'Cover image', 'image'], order,
+      ['tags', 'Tags', 'list', 'Comma separated'], ['stack', 'Stack', 'list', 'Comma separated'], ['link', 'Link'], ['image', 'Cover image', 'image'], hidden, order,
     ],
   },
   blogs: {
     label: 'Blog', title: 'title', sub: 'date',
     fields: [
-      ['title', 'Title'], ['slug', 'Slug'], ['excerpt', 'Excerpt', 'area'], ['date', 'Date', 'text', 'YYYY-MM-DD'],
-      ['readTime', 'Read time', 'text', 'e.g. 4 min read'], ['tags', 'Tags', 'list', 'Comma separated'], ['link', 'Link'], ['image', 'Cover image', 'image'], order,
+      ['title', 'Title'], ['slug', 'Slug'], ['type', 'Type', 'select', 'Shown in green above the title. Use tags for topics.', ['tech', 'non-tech']],
+      ['excerpt', 'Excerpt', 'area'], ['date', 'Date', 'text', 'YYYY-MM-DD'],
+      ['readTime', 'Read time', 'text', 'e.g. 4 min read'], ['tags', 'Tags', 'list', 'Comma separated'], ['link', 'Link'], ['image', 'Cover image', 'image'], hidden, order,
     ],
   },
 };
@@ -73,7 +75,7 @@ function Panel({ name, onExpired }: { name: string; onExpired: () => void }) {
   const [id, setId] = useState<number | null>(null); // null = a new item
   const [err, setErr] = useState('');
 
-  const load = () => call(name).then(setRows);
+  const load = () => call(`${name}?all=1`).then(setRows); // all=1: include hidden items
   useEffect(() => { load().catch(() => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const run = async (fn: () => Promise<unknown>) => {
@@ -90,7 +92,7 @@ function Panel({ name, onExpired }: { name: string; onExpired: () => void }) {
   const open = (row?: Row) => {
     setId(row ? (row.id as number) : null);
     setErr('');
-    setDraft(Object.fromEntries(s.fields.map(([k, , kind]) => [k, kind === 'bool' ? !!row?.[k] : kind === 'list' ? ((row?.[k] as string[]) ?? []).join(', ') : String(row?.[k] ?? '')])));
+    setDraft(Object.fromEntries(s.fields.map(([k, , kind, , opts]) => [k, kind === 'bool' ? !!row?.[k] : kind === 'list' ? ((row?.[k] as string[]) ?? []).join(', ') : String(row?.[k] ?? opts?.[0] ?? '')])));
   };
 
   const save = (e: FormEvent) => {
@@ -110,6 +112,12 @@ function Panel({ name, onExpired }: { name: string; onExpired: () => void }) {
       await load();
     });
 
+  const toggleHidden = (row: Row) =>
+    run(async () => {
+      await call(`${name}/${row.id}`, 'PUT', { ...row, hidden: !row.hidden });
+      await load();
+    });
+
   const upload = (key: string, file?: File) =>
     file &&
     run(async () => {
@@ -124,10 +132,14 @@ function Panel({ name, onExpired }: { name: string; onExpired: () => void }) {
   if (draft)
     return (
       <form onSubmit={save} className="mt-8 space-y-5">
-        {s.fields.map(([k, label, kind = 'text', hint]) => (
+        {s.fields.map(([k, label, kind = 'text', hint, opts]) => (
           <label key={k} className="block">
-            <span className="font-mono-dm text-xs uppercase tracking-[0.15em] text-muted">{label}</span>
-            {kind === 'area' ? (
+            <span className="text-xs uppercase tracking-[0.15em] text-muted">{label}</span>
+            {kind === 'select' ? (
+              <select value={draft[k] as string} onChange={(e) => set(k, e.target.value)} className={`${input} mt-2`}>
+                {opts!.map((o) => <option key={o} value={o}>{o}</option>)}
+              </select>
+            ) : kind === 'area' ? (
               <textarea rows={6} value={draft[k] as string} onChange={(e) => set(k, e.target.value)} className={`${input} mt-2`} />
             ) : kind === 'bool' ? (
               <input type="checkbox" checked={draft[k] as boolean} onChange={(e) => set(k, e.target.checked)} className="ml-3 align-middle" />
@@ -158,11 +170,12 @@ function Panel({ name, onExpired }: { name: string; onExpired: () => void }) {
       <ul className="mt-6">
         {rows.map((row) => (
           <li key={row.id as number} className="flex items-center justify-between gap-4 border-b border-ink/10 py-4">
-            <div className="min-w-0">
+            <div className={`min-w-0 ${row.hidden ? 'opacity-50' : ''}`}>
               <p className="truncate font-medium">{String(row[s.title])}</p>
-              <p className="truncate text-xs text-muted">{String(row[s.sub] ?? '')}</p>
+              <p className="truncate text-xs text-muted">{String(row[s.sub] ?? '')}{row.hidden ? ' · Hidden' : ''}</p>
             </div>
             <div className="flex shrink-0 gap-2">
+              <button onClick={() => toggleHidden(row)} className={ghost}>{row.hidden ? 'Show' : 'Hide'}</button>
               <button onClick={() => open(row)} className={ghost}>Edit</button>
               <button onClick={() => remove(row)} className={ghost}>Delete</button>
             </div>

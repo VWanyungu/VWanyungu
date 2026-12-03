@@ -4,7 +4,7 @@ type Base = { id: number; sort: number };
 export type Experience = Base & { company: string; role: string; period: string; location: string; description: string; tags: string[] };
 // `image` is optional: when absent the pages fall back to /resources/images/<slug>.png
 export type Project = Base & { slug: string; title: string; featured: boolean; status: string; year: string; tags: string[]; tagline: string; description: string; stack: string[]; link: string; image?: string };
-export type Post = Base & { slug: string; title: string; excerpt: string; date: string; tags: string[]; readTime: string; link: string; image?: string };
+export type Post = Base & { slug: string; title: string; type: 'tech' | 'non-tech'; excerpt: string; date: string; tags: string[]; readTime: string; link: string; image?: string };
 
 const cache = new Map<string, unknown[]>();
 

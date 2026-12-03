@@ -134,6 +134,7 @@
     {
       "slug": "performance-optimizations-for-your-backend",
       "title": "Performance Optimizations for Your Backend",
+      "type": "tech",
       "excerpt": "Learn how to improve backend performance with practical techniques such as database indexing, connection pooling, caching, and background job queues to build faster and more scalable applications",
       "date": "2026-05-21",
       "tags": [
@@ -147,6 +148,7 @@
     {
       "slug": "setup-vps-reverse-proxy-docker",
       "title": "How to set up a new VPS with a reverse proxy (Caddy) and Docker",
+      "type": "tech",
       "excerpt": "See the steps I took to set up my brand new VPS",
       "date": "2026-06-1",
       "tags": [
@@ -163,6 +165,7 @@
     {
       "slug": "rate-limiting",
       "title": "Rate Limiting",
+      "type": "tech",
       "excerpt": "Learn how to design and implement effective rate limiting strategies to protect your APIs from abuse, ensure fair resource usage, and maintain system reliability. Explore common algorithms, implementation layers and industry best practices.",
       "date": "2026-05-11",
       "tags": [
@@ -176,6 +179,7 @@
     {
       "slug": "rest-api-design-with-express",
       "title": "REST API Design with Express",
+      "type": "tech",
       "excerpt": "Designing a REST API goes beyond exposing endpoints. Learn how to structure resources, choose appropriate HTTP status codes, implement versioning and handle pagination to improve usability and long-term maintainability.",
       "date": "2025-12-13",
       "tags": [
@@ -189,6 +193,7 @@
     {
       "slug": "api-security",
       "title": "API Security",
+      "type": "tech",
       "excerpt": "Learn the essential principles of building secure, scalable, and maintainable APIs. This guide covers authentication, access control, input validation, data hashing, rate limiting, monitoring, database management, fault tolerance and other best practices for production-ready systems",
       "date": "2025-12-13",
       "tags": [
@@ -203,6 +208,7 @@
     {
       "slug": "vpn-vs-proxy",
       "title": "VPN vs Proxy",
+      "type": "tech",
       "excerpt": "Understand the differences between VPNs and proxies, including how they work, their security implications, performance trade-offs, and use cases to help you choose the right solution for privacy and network access.",
       "date": "2025-6-14",
       "tags": [

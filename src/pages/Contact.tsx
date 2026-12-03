@@ -9,7 +9,7 @@ const socials = [
 ];
 
 const field = `w-full rounded-2xl bg-canvas px-4 py-3 text-base text-ink placeholder:text-muted/60 outline-none ring-1 ring-transparent focus:ring-ink/30 transition-shadow duration-500 ${ease}`;
-const label = 'block mb-2 font-mono-dm text-xs uppercase tracking-[0.2em] text-muted';
+const label = 'block mb-2 text-xs uppercase tracking-[0.2em] text-muted';
 
 export default function Contact() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
