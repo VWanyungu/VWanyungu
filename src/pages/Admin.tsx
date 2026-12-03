@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ease } from '../components/ui';
+import { tagOptions } from '../components/TechIcon';
 
 type Kind = 'text' | 'area' | 'list' | 'bool' | 'number' | 'image' | 'select';
 type Field = [key: string, label: string, kind?: Kind, hint?: string, options?: string[]];
@@ -14,7 +15,7 @@ const sections: Record<string, { label: string; title: string; sub: string; fiel
     fields: [
       ['company', 'Company'], ['role', 'Role'], ['period', 'Period', 'text', 'e.g. 2024 — Present'], ['location', 'Location'],
       ['description', 'Description', 'area', 'Separate bullet points with &. The first one is the summary.'],
-      ['tags', 'Tech tags', 'list', 'Comma separated'], hidden, order,
+      ['tags', 'Tech tags', 'list', 'Click to add or remove. Names in this list get an icon; anything else you type shows as plain text.', tagOptions], hidden, order,
     ],
   },
   projects: {
@@ -129,6 +130,15 @@ function Panel({ name, onExpired }: { name: string; onExpired: () => void }) {
 
   const set = (k: string, v: string | boolean) => setDraft((d) => ({ ...d!, [k]: v }));
 
+  // List fields are edited as comma-separated text; the suggestion chips add or remove one name in it (case-insensitive)
+  const tagsOf = (v: string) => v.split(',').map((t) => t.trim()).filter(Boolean);
+  const hasTag = (v: string, tag: string) => tagsOf(v).some((t) => t.toLowerCase() === tag.toLowerCase());
+  const toggleTag = (k: string, tag: string) =>
+    setDraft((d) => {
+      const cur = tagsOf(d![k] as string);
+      return { ...d!, [k]: (hasTag(d![k] as string, tag) ? cur.filter((t) => t.toLowerCase() !== tag.toLowerCase()) : [...cur, tag]).join(', ') };
+    });
+
   if (draft)
     return (
       <form onSubmit={save} className="mt-8 space-y-5">
@@ -151,6 +161,26 @@ function Panel({ name, onExpired }: { name: string; onExpired: () => void }) {
               </div>
             ) : (
               <input type={kind === 'number' ? 'number' : 'text'} value={draft[k] as string} onChange={(e) => set(k, e.target.value)} className={`${input} mt-2`} />
+            )}
+            {kind === 'list' && opts && (
+              <span className="mt-3 flex flex-wrap gap-2">
+                {opts.map((o) => {
+                  const on = hasTag(draft[k] as string, o);
+                  return (
+                    <button
+                      type="button"
+                      key={o}
+                      onClick={() => toggleTag(k, o)}
+                      aria-pressed={on}
+                      className={`rounded-full px-3 py-1 text-xs font-medium transition-[background-color,color,box-shadow,transform] duration-500 ${ease} active:scale-[0.97] ${
+                        on ? 'bg-ink text-canvas' : 'text-ink/70 ring-1 ring-ink/15 hover:text-green-forest hover:ring-green-forest'
+                      }`}
+                    >
+                      {o}
+                    </button>
+                  );
+                })}
+              </span>
             )}
             {hint && <span className="mt-1 block text-xs text-muted">{hint}</span>}
           </label>

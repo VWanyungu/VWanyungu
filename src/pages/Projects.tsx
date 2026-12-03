@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { meta } from '../lib/data';
 import { useList, type Project } from '../lib/api';
-import { Hairline, Page, PillLink, Reveal, TagFilter, ease } from '../components/ui';
+import { FilterPanel, Page, PillLink, Reveal, ease } from '../components/ui';
 
 const GAP = 16; // px, matches gap-4 on the track
 const glow = ['15%', '85%', '50%'];
@@ -37,7 +37,12 @@ function Card({ p, i }: { p: Project; i: number }) {
 
       <div className="mt-auto pt-6">
         <h3 className="text-2xl font-medium leading-tight tracking-tight">{p.title}</h3>
-        <p className="mt-3 text-[13px] leading-snug text-ink/70 line-clamp-4">{p.description}</p>
+        <p className="mt-3 text-[13px] leading-snug text-ink/70 line-clamp-3">{p.description}</p>
+        <ul className="mt-3 flex flex-wrap gap-1.5">
+          {p.tags.map((t) => (
+            <li key={t} className="rounded-full px-2.5 py-0.5 text-[11px] text-muted ring-1 ring-ink/15">{t}</li>
+          ))}
+        </ul>
         <div className="mt-5 flex items-center justify-between">
           <a
             href={p.link}
@@ -50,8 +55,8 @@ function Card({ p, i }: { p: Project; i: number }) {
               <path d="M7 17L17 7M8 7h9v9" />
             </svg>
           </a>
-          <span className="text-xs uppercase tracking-[0.15em] text-muted">
-            {p.year} <span className="mx-0.5">·</span> {p.status}
+          <span className="text-xs text-muted">
+            {p.year} <span className="mx-0.5">·</span> <span className="inline-block first-letter:uppercase">{p.status}</span>
           </span>
         </div>
       </div>
@@ -62,12 +67,21 @@ function Card({ p, i }: { p: Project; i: number }) {
 export default function Projects() {
   const all = useList<Project>('projects');
   const projects = all ?? [];
-  const allTags = Array.from(new Set(projects.flatMap((p) => p.tags)));
-  const [activeTag, setActiveTag] = useState<string | null>(null);
-  const filtered = activeTag ? projects.filter((p) => p.tags.includes(activeTag)) : projects;
+  const [query, setQuery] = useState('');
+  const [picked, setPicked] = useState<string[]>([]);
+
+  // Same rules as the Blog page: search narrows the pool, then a project must carry at least one picked tag
+  const q = query.trim().toLowerCase();
+  const pool = projects.filter((p) => !q || `${p.title} ${p.tagline} ${p.description} ${p.tags.join(' ')} ${p.stack.join(' ')}`.toLowerCase().includes(q));
+  const filtered = picked.length ? pool.filter((p) => picked.some((t) => p.tags.includes(t))) : pool;
+  const toggle = (t: string) => setPicked((p) => (p.includes(t) ? p.filter((x) => x !== t) : [...p, t]));
+  const reset = () => {
+    setQuery('');
+    setPicked([]);
+  };
 
   const track = useRef<HTMLUListElement>(null);
-  const [pos, setPos] = useState({ index: 0, canPrev: false, canNext: false });
+  const [pos, setPos] = useState({ canPrev: false, canNext: false });
 
   const step = () => ((track.current?.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0) + GAP;
 
@@ -75,7 +89,6 @@ export default function Projects() {
     const el = track.current;
     if (!el) return;
     setPos({
-      index: Math.round(el.scrollLeft / step()),
       canPrev: el.scrollLeft > 4,
       canNext: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
     });
@@ -85,34 +98,47 @@ export default function Projects() {
   useEffect(() => {
     track.current?.scrollTo({ left: 0 });
     update();
-  }, [activeTag, all]);
+  }, [query, picked, all]);
 
   const go = (dir: 1 | -1) => track.current?.scrollBy({ left: dir * step(), behavior: 'smooth' });
-  // The last card can't reach the left edge, so at the end of the track the last dash takes over
-  const activeDash = pos.canPrev && !pos.canNext ? filtered.length - 1 : pos.index;
 
   return (
-    <Page title="Projects">
-      <Hairline />
-      <section className="grid lg:grid-cols-12 gap-y-8 lg:gap-x-8 pt-8 md:pt-12 pb-10">
-        {/* Left: filter on top, caption at the bottom (stacked in the same cell on large screens) */}
-        <div className="lg:col-span-3 lg:col-start-1 lg:row-start-1 lg:self-start">
+    <Page
+      title="Projects"
+      after={
+        <div className="mt-10 md:mt-12 flex justify-end">
           <PillLink href={meta.github} variant="outline">GitHub</PillLink>
-          <TagFilter tags={allTags} active={activeTag} onChange={setActiveTag} className="mt-8 lg:flex-col lg:items-start lg:gap-y-3" />
         </div>
+      }
+    >
+      {/* Same placement as the Blog page: the panel comes first in the markup (above the cards on small screens) and sits on the right from lg up */}
+      <section className="grid lg:grid-cols-12 gap-y-10 lg:gap-x-10 pb-10">
+        <FilterPanel
+          items={projects}
+          pool={pool}
+          noun="projects"
+          placeholder="Title, tag or technology"
+          query={query}
+          onQuery={setQuery}
+          picked={picked}
+          onToggle={toggle}
+          filtering={!!(q || picked.length)}
+          onReset={reset}
+          shown={filtered.length}
+        />
 
-        {/* Right: snap-scrolling cards that peek off the edge, then arrows and progress */}
-        <Reveal className="lg:col-span-9 lg:col-start-4 lg:row-start-1 min-w-0">
+        {/* Snap-scrolling cards, then arrows and progress */}
+        <Reveal className="lg:col-span-9 lg:col-start-1 lg:row-start-1 min-w-0">
           {all && filtered.length === 0 ? (
-            <p className="py-20 text-sm text-muted">No projects match this filter.</p>
+            <p className="py-20 text-sm text-muted">No projects match these filters.</p>
           ) : (
             <ul
               ref={track}
               onScroll={update}
-              className="no-scrollbar flex gap-4 overflow-x-auto overflow-y-hidden snap-x snap-mandatory -mx-5 px-5 scroll-px-5 md:-mx-8 md:px-8 md:scroll-px-8 lg:mx-0 lg:px-0 lg:scroll-px-0 lg:-mr-8 lg:pr-8"
+              className="no-scrollbar flex gap-4 overflow-x-auto overflow-y-hidden snap-x snap-mandatory -mx-5 px-5 scroll-px-5 md:-mx-8 md:px-8 md:scroll-px-8 lg:mx-0 lg:px-0 lg:scroll-px-0"
             >
               {filtered.map((p, i) => (
-                <li key={p.id} className="snap-start shrink-0 w-[85vw] sm:w-[420px] h-[500px]">
+                <li key={p.id} className="snap-start shrink-0 w-[85vw] sm:w-[420px] h-[520px]">
                   <Card p={p} i={i} />
                 </li>
               ))}
@@ -138,22 +164,8 @@ export default function Projects() {
                 {arrow('M5 12h14m0 0l-6-6m6 6l-6 6')}
               </button>
             </div>
-
-            {/* Progress: the active dash is full length and dark (scaleX, not width) */}
-            <div className="flex items-center gap-2" aria-hidden="true">
-              {filtered.map((p, i) => (
-                <span
-                  key={p.id}
-                  className={`block w-10 h-px origin-right transition-[transform,background-color] duration-500 ${ease} ${i === activeDash ? 'bg-ink scale-x-100' : 'bg-ink/30 scale-x-50'}`}
-                />
-              ))}
-            </div>
           </div>
         </Reveal>
-
-        <p className="lg:col-span-3 lg:col-start-1 lg:row-start-1 lg:self-end max-w-[16rem] text-sm leading-snug text-muted">
-          Design, build and ship. Full-stack products from database to interface.
-        </p>
       </section>
     </Page>
   );

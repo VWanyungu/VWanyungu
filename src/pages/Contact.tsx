@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { meta } from '../lib/data';
-import { Bezel, Hairline, Page, PillIcon, Reveal, ease, pillClass } from '../components/ui';
+import { Hairline, Page, PillIcon, Reveal, ease, pillClass } from '../components/ui';
 
 const socials = [
   { label: 'GitHub', href: meta.github },
@@ -8,8 +8,9 @@ const socials = [
   { label: 'Twitter', href: meta.twitter },
 ];
 
-const field = `w-full rounded-2xl bg-canvas px-4 py-3 text-base text-ink placeholder:text-muted/60 outline-none ring-1 ring-transparent focus:ring-ink/30 transition-shadow duration-500 ${ease}`;
-const label = 'block mb-2 text-xs uppercase tracking-[0.2em] text-muted';
+// One hairline per field and no container around the form
+const field = `w-full rounded-2xl bg-transparent px-4 py-3 text-base text-ink placeholder:text-muted/60 outline-none ring-1 ring-ink/15 focus:ring-green-forest transition-shadow duration-500 ${ease}`;
+const label = 'block mb-2 text-sm text-muted';
 
 export default function Contact() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
@@ -59,7 +60,7 @@ export default function Contact() {
         </Reveal>
 
         <Reveal className="lg:col-span-8" delayMs={120}>
-          <Bezel>
+          <div>
             <form onSubmit={handleSubmit} className="grid sm:grid-cols-2 gap-5">
               <div>
                 <label className={label} htmlFor="name">Name</label>
@@ -80,7 +81,7 @@ export default function Contact() {
                 </button>
               </div>
             </form>
-          </Bezel>
+          </div>
         </Reveal>
       </div>
     </Page>
